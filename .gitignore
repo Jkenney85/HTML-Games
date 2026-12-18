@@ -1,0 +1,77 @@
+# ---- Operating system files ----
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*~
+.directory
+.fuse_hidden*
+.nfs*
+
+# ---- Editors and IDEs ----
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.iml
+*.swp
+*.swo
+*.sublime-workspace
+.history/
+
+# ---- Secrets and local environment ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+
+# ---- Claude Code: keep shared config (launch.json), ignore personal/local state ----
+.claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md
+
+# ---- Node / tooling (in case a game ever adds a build step or tests) ----
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm/
+.eslintcache
+.cache/
+.parcel-cache/
+dist/
+build/
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# ---- Python (local http.server, icon scripts) ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- Docker: personal overrides ----
+docker-compose.override.yml
+compose.override.yml
+
+# ---- Logs, temp files, archives ----
+*.log
+logs/
+tmp/
+temp/
+*.tmp
+*.bak
+*.orig
+*.zip
+*.tar.gz
