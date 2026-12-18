@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#121826">
+  <meta name="color-scheme" content="dark">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Prism Grid">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="description" content="Prism Grid — drop blocks, clear rows and columns, chain combos, collect gems in Adventure Mode and take on a new Daily Challenge every day.">
+  <title>Prism Grid</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/animations.css">
+</head>
+<body>
+  <div id="app">
+    <header id="hud" class="hud" data-mode="classic">
+      <!-- Left: best score (Classic) or level + moves (Adventure) -->
+      <div class="hud-left">
+        <div class="best classic-only" title="Best score">
+          <svg class="trophy" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3Zm0 4H6v1a2 2 0 0 0 1 1.7V7Zm10 0v2.7A2 2 0 0 0 18 8V7h-1Z"/>
+            <rect x="7" y="20" width="10" height="2" rx="1"/>
+          </svg>
+          <span id="best" aria-label="Best score">0</span>
+        </div>
+        <div class="level-badge adventure-only">
+          <span id="level-label" class="level-label">Level</span>
+          <b id="level-num">1</b>
+        </div>
+        <div id="moves" class="moves adventure-only" hidden aria-label="Moves left">
+          <b id="moves-value">0</b><span>moves</span>
+        </div>
+      </div>
+
+      <!-- Centre: score (Classic) or objectives (Adventure) -->
+      <div class="score-wrap">
+        <div id="score" class="score classic-only" aria-live="polite" aria-label="Score">0</div>
+        <div id="level-title" class="level-title adventure-only"></div>
+        <div id="objectives" class="objectives adventure-only" aria-live="polite"></div>
+        <div id="combo" class="combo" aria-live="polite">
+          <span class="combo-label">Combo ×<b id="combo-count">2</b></span>
+          <span id="combo-pips" class="combo-pips" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <!-- Right: sound + menu -->
+      <div class="hud-right">
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound (M)">
+          <svg class="icon-sound" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4V9Z"/>
+            <path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-muted" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h4l5-4v14l-5-4H4V9Z"/>
+            <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="btn-menu" class="icon-btn" type="button" aria-label="Open menu" title="Menu (Esc)">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="5" width="16" height="2.4" rx="1.2"/>
+            <rect x="4" y="10.8" width="16" height="2.4" rx="1.2"/>
+            <rect x="4" y="16.6" width="16" height="2.4" rx="1.2"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <div id="board-wrap" class="board-wrap">
+        <canvas id="board" aria-label="8 by 8 game board" role="img"></canvas>
+      </div>
+
+      <div id="tray" class="tray" aria-label="Pieces">
+        <div class="tray-slot" data-index="0" role="button" aria-label="Piece 1"><canvas></canvas></div>
+        <div class="tray-slot" data-index="1" role="button" aria-label="Piece 2"><canvas></canvas></div>
+        <div class="tray-slot" data-index="2" role="button" aria-label="Piece 3"><canvas></canvas></div>
+      </div>
+
+      <!-- Shown when the board locks up but a power-up could save the run -->
+      <div id="rescue" class="rescue" hidden role="status">
+        <span><b>Out of space!</b> Use a power-up to keep going</span>
+        <button id="btn-give-up" class="rescue-btn" type="button">Give up</button>
+      </div>
+    </main>
+
+    <!-- Power-up toolbar -->
+    <nav id="toolbar" class="toolbar" aria-label="Power-ups">
+      <div id="stars-pill" class="stars-pill" title="Stars — earned from Classic milestones, Adventure levels and Daily Challenges">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z"/></svg>
+        <b id="stars-value">0</b>
+      </div>
+      <div class="tools">
+        <button id="tool-rotate" class="tool" type="button" data-tool="rotate" title="Rotate (R): tap a piece to turn it">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20.5 3.5v5.2h-5.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><rect x="9" y="9" width="6" height="6" rx="1.4"/></svg>
+          <span class="tool-count">0</span>
+        </button>
+        <button id="tool-hammer" class="tool" type="button" data-tool="hammer" title="Hammer (H): smash a 3×3 area">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(45 12 12)"><rect x="4.5" y="2.5" width="15" height="7" rx="1.8"/><rect x="10.4" y="8.5" width="3.2" height="13.5" rx="1.6"/></g></svg>
+          <span class="tool-count">0</span>
+        </button>
+        <button id="tool-reroll" class="tool" type="button" data-tool="reroll" title="Reroll (N): deal three new pieces">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="9" height="13" rx="2" transform="rotate(-12 7.5 13.5)" opacity=".55"/><rect x="11" y="4" width="9" height="13" rx="2" transform="rotate(10 15.5 10.5)"/><path d="M14 12.5l1.6 1.6 3-3.2" fill="none" stroke="var(--tool-ink, #121826)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="rotate(10 15.5 10.5)"/></svg>
+          <span class="tool-count">0</span>
+        </button>
+      </div>
+      <button id="btn-themes" class="icon-btn theme-btn-hud" type="button" aria-label="Themes" title="Themes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Zm-5.5 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
+      </button>
+    </nav>
+  </div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="drag-piece" aria-hidden="true"></canvas>
+  <div id="popups" aria-hidden="true"></div>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+  <!-- Start / pause menu with mode selector -->
+  <div id="menu" class="overlay menu-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="card menu-card scrollable">
+      <button id="btn-menu-close" class="close-btn" type="button" aria-label="Resume game" title="Resume">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+
+      <div class="logo" id="menu-title">
+        <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        Prism Grid
+      </div>
+      <div class="menu-stars" title="Stars — spend them on power-ups and themes"><span class="star-glyph" aria-hidden="true">★</span><b id="menu-stars">0</b> stars</div>
+
+      <div class="segmented" role="tablist" aria-label="Game mode" data-active="classic">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="seg-btn" type="button" role="tab" data-tab="classic">Classic</button>
+        <button class="seg-btn" type="button" role="tab" data-tab="adventure">Adventure</button>
+        <button class="seg-btn" type="button" role="tab" data-tab="daily">Daily</button>
+      </div>
+
+      <section class="panel" data-panel="classic" role="tabpanel">
+        <p class="panel-desc">Endless play. Clear lines, chain combos and chase your best score.</p>
+        <div class="panel-stat">
+          <svg class="trophy" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3Zm0 4H6v1a2 2 0 0 0 1 1.7V7Zm10 0v2.7A2 2 0 0 0 18 8V7h-1Z"/>
+            <rect x="7" y="20" width="10" height="2" rx="1"/>
+          </svg>
+          Best <b id="menu-best">0</b>
+        </div>
+        <button id="btn-classic-continue" class="primary" type="button">Continue</button>
+        <button id="btn-classic-new" class="secondary wide" type="button">New Game</button>
+      </section>
+
+      <section class="panel" data-panel="adventure" role="tabpanel" hidden>
+        <p class="panel-desc">Hand-built stages with gems to collect, ice to crack and crates to smash.</p>
+        <div id="adv-summary" class="adv-summary"></div>
+        <div id="level-grid" class="level-grid scrollable" aria-label="Levels"></div>
+        <button id="btn-adv-play" class="primary" type="button">Play Level 1</button>
+        <button id="btn-adv-restart" class="text-btn" type="button" hidden>Restart level</button>
+      </section>
+
+      <section class="panel" data-panel="daily" role="tabpanel" hidden>
+        <div class="daily-head">
+          <div>
+            <div id="daily-date" class="daily-date"></div>
+            <div id="daily-title" class="daily-title"></div>
+          </div>
+          <div class="streak" title="Current streak">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.5 2.5c.6 3-1.4 4.6-2.8 6.3C8.3 10.4 7 12 7 14.6a5 5 0 0 0 10 0c0-2-1-3.5-1.9-4.6-.2 1.4-.9 2.4-2 2.8.6-3.4-.1-7-0.6-10.3Z"/></svg>
+            <b id="daily-streak">0</b>
+            <span>day streak</span>
+          </div>
+        </div>
+        <div id="daily-goals" class="daily-goals"></div>
+        <div class="calendar">
+          <div class="cal-top">
+            <b id="daily-month"></b>
+            <span><span id="daily-month-count"></span> · best streak <b id="daily-best-streak">0</b></span>
+          </div>
+          <div id="daily-cal" class="cal-grid" aria-label="This month's completed challenges"></div>
+        </div>
+        <div id="daily-reward" class="daily-reward"></div>
+        <button id="btn-daily-play" class="primary" type="button">Play Today's Challenge</button>
+        <button id="btn-daily-restart" class="text-btn" type="button" hidden>Restart challenge</button>
+      </section>
+
+      <button id="btn-menu-themes" class="menu-themes" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.6 1.8-1.6H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3Zm-5.5 9.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Z"/></svg>
+        Themes
+      </button>
+    </div>
+  </div>
+
+  <!-- Themes drawer -->
+  <div id="themes" class="overlay overlay-mid drawer" hidden role="dialog" aria-modal="true" aria-labelledby="themes-title">
+    <div class="card drawer-card">
+      <button id="btn-themes-close" class="close-btn" type="button" aria-label="Close themes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+      <h2 id="themes-title">Themes</h2>
+      <div class="drawer-stars"><span class="star-glyph" aria-hidden="true">★</span><b id="themes-stars">0</b> stars to spend</div>
+      <div id="theme-list" class="theme-list scrollable"></div>
+    </div>
+  </div>
+
+  <!-- Results: Classic game over, Level complete, Level failed -->
+  <div id="result" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="result-title">
+    <div class="card">
+      <div id="result-kicker" class="kicker" hidden></div>
+      <h2 id="result-title">No Moves Left</h2>
+      <div id="result-badge" class="new-best" hidden></div>
+      <div id="result-stats"></div>
+      <button id="result-primary" class="primary" type="button">Play Again</button>
+      <button id="result-secondary" class="text-btn" type="button">Menu</button>
+    </div>
+  </div>
+
+  <!-- Confirmation -->
+  <div id="confirm" class="overlay overlay-top" hidden role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="card small">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-text"></p>
+      <div class="row">
+        <button id="btn-confirm-no" class="secondary" type="button">Cancel</button>
+        <button id="btn-confirm-yes" class="primary" type="button">Yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shown only if the JS modules fail to load (e.g. opened via file:// in Chrome) -->
+  <div id="boot-notice" class="overlay overlay-top" hidden>
+    <div class="card small">
+      <h2>Start a local server</h2>
+      <p>This browser won't load ES modules from <code>file://</code>. From this folder run:</p>
+      <pre>python3 -m http.server 8000</pre>
+      <p>then open <code>http://localhost:8000</code>.</p>
+    </div>
+  </div>
+
+  <script>
+    setTimeout(function () {
+      if (!window.__PRISM_GRID_BOOTED) {
+        var n = document.getElementById('boot-notice');
+        n.hidden = false;
+        n.classList.add('show');
+      }
+    }, 2500);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

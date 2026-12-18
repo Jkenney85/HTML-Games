@@ -1,0 +1,306 @@
+/* ============ Text popups ============ */
+.pop-score {
+  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.pop-praise {
+  animation: praise 1.15s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.pop-combo {
+  animation: combo 1.15s cubic-bezier(0.2, 0.9, 0.3, 1) 0.08s both;
+}
+
+.pop-allclear {
+  animation: praise 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s both;
+}
+
+@keyframes rise {
+  0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+  18%  { opacity: 1; transform: translate(-50%, -60%) scale(1.15); }
+  70%  { opacity: 1; transform: translate(-50%, -140%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(0.95); }
+}
+
+@keyframes praise {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(-6deg); }
+  22%  { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(2deg); }
+  34%  { transform: translate(-50%, -50%) scale(0.96) rotate(0deg); }
+  44%  { transform: translate(-50%, -50%) scale(1.02); }
+  78%  { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -90%) scale(0.92); }
+}
+
+@keyframes combo {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  25%  { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  40%  { transform: translate(-50%, -50%) scale(1); }
+  80%  { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -85%) scale(0.95); }
+}
+
+/* ============ Board feedback ============ */
+.board-wrap.pulse {
+  animation: pulse 0.32s ease-out;
+}
+
+.board-wrap.shake {
+  animation: shake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+.board-wrap.shake-big {
+  animation: shake-big 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes pulse {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.012); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(3px, 1px, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, -1px, 0); }
+  40%, 60% { transform: translate3d(4px, 1px, 0); }
+}
+
+@keyframes shake-big {
+  0%   { transform: scale(1); }
+  10%  { transform: translate3d(-6px, 2px, 0) scale(1.015) rotate(-0.4deg); }
+  20%  { transform: translate3d(7px, -3px, 0) scale(1.015) rotate(0.4deg); }
+  30%  { transform: translate3d(-7px, 3px, 0) rotate(-0.3deg); }
+  40%  { transform: translate3d(6px, -2px, 0) rotate(0.3deg); }
+  50%  { transform: translate3d(-4px, 2px, 0); }
+  60%  { transform: translate3d(3px, -1px, 0); }
+  75%  { transform: translate3d(-2px, 1px, 0); }
+  100% { transform: none; }
+}
+
+/* ============ Tray ============ */
+.tray-slot.spawn canvas {
+  animation: tray-spawn 0.42s cubic-bezier(0.25, 1.5, 0.5, 1) var(--spawn-delay, 0ms) both;
+}
+
+@keyframes tray-spawn {
+  0%   { opacity: 0; transform: translateY(24px) scale(0.4); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* ============ HUD ============ */
+.score.bump {
+  animation: bump 0.28s ease-out;
+}
+
+@keyframes bump {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+/* ============ Overlays ============ */
+@keyframes card-in {
+  0%   { opacity: 0; transform: translateY(30px) scale(0.9); }
+  100% { opacity: 1; transform: none; }
+}
+
+@keyframes shine {
+  0%, 100% { filter: brightness(1); transform: scale(1); }
+  50%      { filter: brightness(1.2); transform: scale(1.05); }
+}
+
+/* ============ Adventure HUD ============ */
+.obj.bump {
+  animation: obj-bump 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.obj.bump .obj-icon {
+  animation: gem-land 0.4s ease-out;
+}
+
+@keyframes obj-bump {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+
+@keyframes gem-land {
+  0%   { filter: brightness(2.2) drop-shadow(0 0 10px #fff); }
+  100% { filter: none; }
+}
+
+.moves.tick {
+  animation: moves-tick 0.3s ease-out;
+}
+
+.moves.low.tick {
+  animation: moves-warn 0.45s ease-out;
+}
+
+@keyframes moves-tick {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes moves-warn {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-3px) scale(1.08); }
+  50% { transform: translateX(3px) scale(1.08); }
+  75% { transform: translateX(-2px); }
+}
+
+/* Pulsing call-to-action on the menu's main button */
+.menu-card .panel .primary {
+  animation: cta 2.4s ease-in-out infinite;
+}
+
+@keyframes cta {
+  0%, 100% { box-shadow: 0 5px 0 var(--primary-shadow), 0 10px 22px var(--primary-glow); }
+  50%      { box-shadow: 0 5px 0 var(--primary-shadow), 0 10px 34px var(--primary-glow), 0 0 0 3px var(--primary-glow); }
+}
+
+.menu-card .panel .secondary.wide {
+  animation: none;
+}
+
+/* ============ Power-ups ============ */
+
+/* Spring rotation: the redrawn piece starts a quarter-turn back and springs to rest. */
+.tray-slot.rotating canvas {
+  animation: spring-turn 0.55s cubic-bezier(0.3, 1.7, 0.45, 1) both;
+}
+
+#drag-piece.drag-rotate {
+  animation: spring-turn-lite 0.4s cubic-bezier(0.3, 1.7, 0.45, 1);
+}
+
+@keyframes spring-turn {
+  0%   { rotate: -90deg; scale: 0.85; }
+  100% { rotate: 0deg; scale: 1; }
+}
+
+@keyframes spring-turn-lite {
+  0%   { rotate: -90deg; }
+  100% { rotate: 0deg; }
+}
+
+.tray-slot.nope canvas {
+  animation: nope 0.36s ease;
+}
+
+.theme-btn.nope {
+  animation: nope 0.36s ease;
+}
+
+@keyframes nope {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -6px 0; }
+  40% { translate: 5px 0; }
+  60% { translate: -3px 0; }
+  80% { translate: 2px 0; }
+}
+
+/* Rotate mode: pieces sway gently to show they can be tapped. */
+.tray.rotate-mode .tray-slot:not(.empty):not(.dragging):not(.rotating) canvas {
+  animation: sway 1.4s ease-in-out infinite;
+}
+
+@keyframes sway {
+  0%, 100% { rotate: -4deg; }
+  50%      { rotate: 4deg; }
+}
+
+.tool.active svg {
+  animation: tool-armed 1.2s ease-in-out infinite;
+}
+
+@keyframes tool-armed {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50%      { transform: rotate(-10deg) scale(1.08); }
+}
+
+.tool.rescue-glow {
+  animation: rescue-glow 1.1s ease-in-out infinite;
+}
+
+@keyframes rescue-glow {
+  0%, 100% { box-shadow: 0 4px 0 var(--chip-shadow), 0 0 0 0 rgba(255, 201, 64, 0); }
+  50%      { box-shadow: 0 4px 0 var(--chip-shadow), 0 0 0 4px rgba(255, 201, 64, 0.55), 0 0 22px rgba(255, 201, 64, 0.5); }
+}
+
+.rescue.show {
+  animation: rescue-in 0.45s cubic-bezier(0.25, 1.5, 0.5, 1) both;
+}
+
+@keyframes rescue-in {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.7); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+.toast.show {
+  animation: toast-in 0.3s cubic-bezier(0.25, 1.4, 0.5, 1) both;
+}
+
+@keyframes toast-in {
+  0%   { opacity: 0; transform: translate(-50%, -10px) scale(0.9); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+.stars-pill.bump {
+  animation: bump 0.4s ease-out;
+}
+
+.pop-stars {
+  font-size: 22px;
+  color: var(--gold);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), 0 0 12px rgba(255, 201, 64, 0.6);
+  animation: rise 1.1s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.pop-milestone {
+  font-size: clamp(18px, calc(var(--board-size) * 0.055), 26px);
+  color: var(--gold);
+  text-shadow: 0 3px 0 rgba(0, 0, 0, 0.4), 0 0 16px rgba(255, 201, 64, 0.55);
+  animation: combo 1.4s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.theme-card.unlocked-now {
+  animation: unlocked 0.8s cubic-bezier(0.25, 1.5, 0.5, 1);
+}
+
+@keyframes unlocked {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.05); box-shadow: 0 0 0 3px var(--gold), 0 0 30px rgba(255, 201, 64, 0.6); }
+  100% { transform: scale(1); }
+}
+
+/* ============ Accessibility ============ */
+@media (prefers-reduced-motion: reduce) {
+  .board-wrap.shake,
+  .board-wrap.shake-big,
+  .board-wrap.pulse,
+  .score.bump,
+  .obj.bump,
+  .moves.tick,
+  .menu-card .panel .primary,
+  .tray.rotate-mode .tray-slot canvas,
+  .tool.active svg,
+  .tool.rescue-glow,
+  .stars-pill.bump {
+    animation: none !important;
+  }
+  .pop-praise,
+  .pop-combo,
+  .pop-allclear,
+  .pop-score {
+    animation: fade-only 1s ease forwards;
+  }
+}
+
+@keyframes fade-only {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  80%  { opacity: 1; }
+  100% { opacity: 0; }
+}

@@ -1,0 +1,15 @@
+# docker compose up -d   →   http://localhost:8080
+# Different host port:     PRISM_GRID_PORT=9000 docker compose up -d
+services:
+  prism-grid:
+    build: .
+    image: prism-grid:latest
+    container_name: prism-grid
+    ports:
+      - "${PRISM_GRID_PORT:-8080}:8080"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true

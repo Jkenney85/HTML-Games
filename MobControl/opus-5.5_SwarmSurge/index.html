@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Swarm Surge</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="Fire a stream of pod runners, multiply them through gates and overwhelm the enemy fortress.">
+  <meta name="theme-color" content="#ffe7c7">
+  <meta name="color-scheme" content="light">
+
+  <!-- PWA / Home Screen (iOS, iPadOS, macOS) -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Swarm Surge">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="modulepreload" href="js/config.js">
+  <link rel="modulepreload" href="js/entities.js">
+  <link rel="modulepreload" href="js/physics.js">
+  <link rel="modulepreload" href="js/renderer.js">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="game" aria-label="Swarm Surge game area. Hold to fire, drag to aim."></canvas>
+  <div id="flash" aria-hidden="true"></div>
+
+  <!-- In-game HUD -->
+  <header id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="pill">
+        <span class="pill-label" id="hud-label">STAGE</span>
+        <strong class="pill-value" id="hud-value">1</strong>
+      </div>
+      <div class="pill pill-units" title="Your units on the field">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="14" rx="5"/><rect x="9" y="6" width="6" height="3" rx="1.5" fill="#263043"/><path d="M9 18v3M15 18v3" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <strong class="pill-value" id="hud-units">0</strong>
+      </div>
+      <div class="hud-buttons">
+        <button id="btn-mute" class="icon-btn" aria-label="Mute">
+          <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btn-pause" class="icon-btn" aria-label="Pause">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="hud-row hud-row-2">
+      <span id="hud-sub" class="hud-sub"></span>
+    </div>
+  </header>
+
+  <!-- Bottom HUD: gold Champion bar (left) and Rocket Barrage button (right) -->
+  <footer id="hud-bottom" class="hidden">
+    <button id="btn-champion" class="champ" aria-label="Launch Champion" title="Champion: release your hold, press Shift, or tap here when full">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z"/></svg>
+      <span class="champ-track"><span id="champ-fill" class="champ-fill"></span></span>
+      <span id="champ-label" class="champ-label">CHAMPION</span>
+    </button>
+    <button id="btn-rocket" class="rocket" aria-label="Rocket Barrage" title="Rocket Barrage: E / Enter or tap when full">
+      <span class="rocket-ring"></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 2 4.5 5.5 4.5 9.5V16h-9v-4.5C7.5 7.5 9 4 12 2z"/><path d="M7.5 13 4 17v3l3.5-2M16.5 13l3.5 4v3l-3.5-2"/><circle cx="12" cy="9" r="1.8" fill="#2a2140"/><path d="M10 17h4l-2 5z" fill="#ff8a2a"/></svg>
+      <span class="rocket-key">E</span>
+    </button>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="brick-counter" class="hidden" role="status" aria-live="polite"><svg class="brick-ico" viewBox="0 0 20 14" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="13" rx="2.5" fill="#f08a2c" stroke="#9c4a10"/><path d="M1 7h18M10 1v6M5 7v6M15 7v6" stroke="#9c4a10" stroke-width="1"/><rect x="2.5" y="2.2" width="5" height="1.6" fill="#ffd2a0"/></svg><span id="brick-count">0</span></div>
+  <div id="debug" hidden></div>
+
+  <!-- Title / mode select -->
+  <section id="menu" class="overlay">
+    <div class="card">
+      <div class="wallet" title="Bricks"><svg class="brick-ico" viewBox="0 0 20 14" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="13" rx="2.5" fill="#f08a2c" stroke="#9c4a10"/><path d="M1 7h18M10 1v6M5 7v6M15 7v6" stroke="#9c4a10" stroke-width="1"/><rect x="2.5" y="2.2" width="5" height="1.6" fill="#ffd2a0"/></svg><b data-bricks>0</b></div>
+      <h1 class="logo"><span>SWARM</span><span>SURGE</span></h1>
+      <p class="tagline">Fire. Multiply. Overwhelm.</p>
+
+      <div class="mode">
+        <button id="btn-campaign" class="btn btn-primary">
+          <span class="btn-title">Campaign</span>
+          <span class="btn-sub" id="campaign-sub">Training stages, then endless new ones</span>
+        </button>
+        <div class="stage-picker">
+          <button id="stage-prev" class="icon-btn small" aria-label="Previous stage">&#8249;</button>
+          <div class="stage-info"><strong id="stage-label">Stage 1</strong><span id="stage-name"></span></div>
+          <button id="stage-next" class="icon-btn small" aria-label="Next stage">&#8250;</button>
+        </div>
+      </div>
+
+      <button id="btn-endless" class="btn btn-secondary">
+        <span class="btn-title">Endless Survival</span>
+        <span class="btn-sub" id="endless-sub">How long can you hold?</span>
+      </button>
+
+      <button id="btn-shop" class="btn btn-gold">
+        <span class="btn-title">Upgrades &amp; Themes</span>
+        <span class="btn-sub">Spend Bricks on your cannon, mob, Champions and rockets</span>
+      </button>
+
+      <p class="controls">
+        <b>Touch / mouse:</b> hold anywhere to fire, drag to aim.<br>
+        <b>Keyboard:</b> &larr; &rarr; or A / D to move, Space to fire, P to pause.<br>
+        <b>Champion:</b> fill the gold bar, then release (or Shift).<br>
+        <b>Rocket Barrage:</b> E / Enter or the rocket button.
+      </p>
+      <button id="btn-reset" class="link">Reset progress</button>
+    </div>
+  </section>
+
+  <!-- Pause -->
+  <section id="pause" class="overlay hidden">
+    <div class="card">
+      <h2>Paused</h2>
+      <p class="tagline" id="pause-sub"></p>
+      <button id="btn-resume" class="btn btn-primary"><span class="btn-title">Resume</span></button>
+      <button id="btn-restart" class="btn btn-secondary"><span class="btn-title">Restart</span></button>
+      <button id="btn-quit" class="btn btn-ghost"><span class="btn-title">Main menu</span></button>
+    </div>
+  </section>
+
+  <!-- Result -->
+  <section id="result" class="overlay hidden">
+    <div class="card">
+      <h2 id="result-title">Stage cleared!</h2>
+      <p class="tagline" id="result-sub"></p>
+      <div id="result-bricks" class="result-bricks"></div>
+      <dl id="result-stats" class="stats"></dl>
+      <button id="btn-result-primary" class="btn btn-primary"><span class="btn-title">Next</span></button>
+      <button id="btn-result-shop" class="btn btn-gold"><span class="btn-title">Upgrades</span></button>
+      <button id="btn-result-menu" class="btn btn-ghost"><span class="btn-title">Main menu</span></button>
+    </div>
+  </section>
+
+  <!-- Upgrades & Themes drawer -->
+  <section id="shop" class="overlay hidden" aria-label="Upgrades and themes">
+    <div class="card shop">
+      <header class="shop-head">
+        <div class="wallet"><svg class="brick-ico" viewBox="0 0 20 14" aria-hidden="true"><rect x="0.5" y="0.5" width="19" height="13" rx="2.5" fill="#f08a2c" stroke="#9c4a10"/><path d="M1 7h18M10 1v6M5 7v6M15 7v6" stroke="#9c4a10" stroke-width="1"/><rect x="2.5" y="2.2" width="5" height="1.6" fill="#ffd2a0"/></svg><b id="shop-bricks">0</b></div>
+        <div class="tabs" role="tablist">
+          <button data-tab="upgrades" role="tab" class="active" aria-selected="true">Upgrades</button>
+          <button data-tab="themes" role="tab" aria-selected="false">Themes</button>
+        </div>
+        <button id="shop-close" class="icon-btn small" aria-label="Close">&times;</button>
+      </header>
+      <div id="shop-list" class="shop-list"></div>
+    </div>
+  </section>
+
+  <noscript><p class="noscript">Swarm Surge needs JavaScript to run.</p></noscript>
+</body>
+</html>

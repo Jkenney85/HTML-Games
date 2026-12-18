@@ -1,0 +1,33 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "prism-grid",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "BlockBlast/opus-5.5_BlockBlast"
+      ],
+      "port": 8765
+    },
+    {
+      "name": "swarm-surge",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "MobControl/opus-5.5_SwarmSurge"
+      ],
+      "port": 8766
+    }
+  ]
+}
